@@ -1,0 +1,481 @@
+TARANGINI PACKAGING COMPANY STORY
+Simple architecture and start-fresh instructions for coding agents
+
+
+WHAT TO BUILD
+-------------
+Build a simple static, read-only website that tells the Tarangini Packaging
+company story from filings.json.
+
+It must work by opening index.html directly in a browser (double-click), and also
+work when the files are uploaded to any static host and opened on a laptop or
+mobile phone.
+
+NO backend. NO database. NO Docker. NO server. NO npm. NO build step. NO login.
+NO upload. NO edit form. NO runtime AI.
+
+The old implementation was removed on purpose. Start a new project from an
+empty folder. Do not try to recover old code.
+
+
+PLAIN FILES ONLY (NO NPM)
+-------------------------
+Use only normal browser files:
+
+- index.html        page structure
+- styles.css        all styling and responsive layout
+- data.js           the contents of filings.json inside a JavaScript variable
+- app.js            data checks, calculations, and page rendering
+
+Rules for these files:
+- Plain HTML, CSS, and JavaScript only.
+- No React, Vite, TypeScript, Tailwind, npm, package.json, node_modules,
+  build command, or external libraries.
+- Zod can run in the browser without any backend, but this project must stay
+  plain files that open offline with no npm and no build step. So do not depend
+  on npm-installed zod. Write a small plain-JS schema validator with zod-style
+  rules (required fields, types, allowed units, valid dates). If real zod is
+  used, include it as a local browser-ready script loaded before app.js and
+  make sure the page still works offline from file://; otherwise use the
+  plain-JS validator. Never add a backend for validation. See TECHNICAL TERMS
+  at the end for the words to use in comments/README.
+- Use normal script tags, for example:
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+- Do not use ES module import/export and do not use fetch() or XMLHttpRequest to
+  read filings.json. Browsers block these when a file is opened directly from
+  disk (file://).
+- In data.js, keep the original JSON exactly the same inside a variable:
+  window.FILINGS_DATA = { ...same content as filings.json... };
+- Keep the original filings.json file untouched.
+- If filings.json changes later, update data.js with the same data.
+- Everything must work offline by double-clicking index.html.
+- Sharing: send the whole folder, or upload the same files to any static host
+  (GitHub Pages, Netlify Drop, Cloudflare Pages, Vercel) for a public link.
+- don't over complicate with many files like more than 5 , 5 are enough they are 4 core files + 1 optional README = 5 files total data.js,index.html,styles.css,app.js,README.txt
+
+FILES YOU HAVE
+--------------
+- filings.json: raw source data. Never edit it.
+- FileSure-AI-Builder-Internship.pdf: internship brief.
+- Pasted image.png and Pasted image (2).png: reference images.
+- ai-chats/: old chat records kept for submission. Ignore this folder while
+  building the app.
+- ARCHITECTURE.txt: this file.
+
+
+HOW THE APP SHOULD WORK
+-----------------------
+Keep the code simple and split it into small functions:
+
+1. Read the data from window.FILINGS_DATA.
+2. Validate it with a small schema validator and clean it in code without
+   changing the original data:
+   - Schema validation (zod-style): check root shape, required fields, types,
+     allowed units, and date strings. Bad records go to a visible error list.
+   - Normalize dates internally to YYYY-MM-DD only for sorting. Display every
+     date as DD/MM/YYYY. Keep original raw date text unchanged in the data.
+   - Convert money using exact multiplication. Do not round money values.
+   - Sort records by parsed date for display only.
+   - Remove exact duplicate records.
+   - Pick the revised filing as the year's main value and keep the old filing
+     as history.
+3. Build one story object containing:
+   - company name and disclaimer
+   - headline and short takeaways
+   - latest revenue, profit, profit margin, and revenue CAGR
+   - values for every financial year
+   - timeline events
+   - data-quality findings
+4. The page only displays the story object. Do not calculate numbers while
+   building HTML.
+5. Show a clear error or empty state when data is missing or invalid. Never
+   guess numbers.
+
+
+INPUT DATA RULES
+----------------
+Allowed money units are only: rupees, lakhs, crores.
+Exact conversion to INR (do not round):
+- rupees x 1
+- lakhs x 100000
+- crores x 10000000
+Keep the exact result. Decimals (paise) are allowed if multiplication produces
+them; do not force whole numbers. For this dataset the multiplications produce
+whole rupees exactly.
+
+Money display everywhere:
+- Show exact INR with Indian digit grouping, for example:
+  Rs 18,40,000 (not Rs 18.4 lakh)
+  Rs 11,24,60,000 (not Rs 11.25 crore)
+- Do not round money for display. If decimals/paise exist, keep up to 2 decimal
+  places without throwing away value (bank-style decimal amounts are fine).
+- If you want a short compact label as extra help, keep it secondary and always
+  show the exact INR value as the main value.
+- Negative profit must show a minus sign and the word "loss", e.g.
+  Rs 3,10,000 loss.
+
+Date rules:
+- Raw source dates are not edited. The data may contain YYYY-MM-DD or
+  DD/MM/YYYY.
+- Accept DD/MM/YYYY by splitting the string manually. Do not use new Date()
+  for DD/MM/YYYY because month/day order can be misread.
+- Internally normalize to YYYY-MM-DD for sorting only.
+- Display every date as DD/MM/YYYY, for example 29/10/2019.
+- Keep the original raw date text in the stored data and findings evidence.
+
+Validation and edge states:
+- Invalid JSON or missing filings array: show a specific error card, not a
+  blank page.
+- A bad record (missing field, unknown unit, bad date): show it in a visible
+  error list and exclude it from calculations. Never guess its values.
+- Empty filings list: show "No filings found" with a short explanation and no
+  charts.
+- Same filing ID with different content: keep both and show a conflict finding.
+- Very large input (for example 5000 records): show only the last 10 financial
+  years in the main view, collapse extra table/timeline items, and do not
+  freeze the page.
+- Never change or delete raw records (except collapsing one exact duplicate in
+  the cleaned working list, while still keeping a finding about it).
+
+
+EXPECTED DATA FACTS
+-------------------
+19 raw records become 18 after removing one exact duplicate.
+
+Accounts by year (shown as filed, exact INR after conversion):
+- FY2016-17 S1014: revenue Rs 18,40,000; profit -Rs 3,10,000;
+  margin -16.85% (raw unit was rupees)
+- FY2017-18 S1042: revenue Rs 96,40,000; profit Rs 4,10,000; margin 4.25%
+- FY2018-19 S1081: revenue Rs 2,14,70,000; profit Rs 18,20,000;
+  margin 8.48% (appears twice; keep one after removing the exact duplicate)
+- FY2019-20 S1129: revenue Rs 1,98,30,000; profit -Rs 22,60,000;
+  margin -11.40%
+- FY2020-21: no accounts in the data
+- FY2021-22: revised S1171 is main: revenue Rs 4,12,90,000;
+  profit Rs 29,80,000; margin 7.22%. Old S1166 was revenue Rs 4,02,90,000;
+  profit Rs 31,50,000 (keep as history and show the difference)
+- FY2022-23 S1204: revenue Rs 6,38,00,000; profit Rs 54,00,000;
+  margin 8.46% (raw unit was crores)
+- FY2023-24 S1239: revenue Rs 8,91,000; profit Rs 77,000; margin 8.64%
+  (as filed, marked "Check unit")
+- FY2024-25 S1266: revenue Rs 11,24,60,000; profit Rs 1,02,30,000;
+  margin 9.10%
+
+Latest KPIs:
+- Revenue: Rs 11,24,60,000 (112,460,000)
+- Profit: Rs 1,02,30,000 (10,230,000)
+- Profit margin: 9.10%
+- Revenue CAGR: 67.21% from FY2016-17 to FY2024-25 (8 years)
+- Second revenue CAGR: 42.04% from FY2017-18 to FY2024-25 (7 years)
+- Always show the start year for CAGR.
+- Never calculate profit CAGR from a loss year. If revenue is zero or
+  negative, show no growth value.
+
+Growth (YoY) rules:
+- Compute growth only when both years have valid revenue and comparison is
+  meaningful.
+- Leave growth blank for FY2020-21 (no accounts) and FY2021-22 (previous year
+  missing).
+- Leave growth blank for FY2023-24 (Check unit, not comparable).
+- Leave growth blank for FY2024-25 (previous year FY2023-24 is uncertain).
+- Use "—" for unavailable values. Never show zero for missing data.
+
+
+CALCULATION FORMULAS
+--------------------
+Keep full precision in variables. Do not round money. Percentages can be
+displayed to 2 decimal places.
+
+1. Unit conversion:
+   INR = raw_value * factor
+   factor = 1 for rupees, 100000 for lakhs, 10000000 for crores.
+   Do not round the result. Example: 1124.6 lakhs * 100000 =
+   Rs 11,24,60,000 exactly.
+
+2. Profit margin:
+   margin_percent = (profit / revenue) * 100
+   If revenue is 0 or missing, margin is null (show "—").
+   Example: (10230000 / 112460000) * 100 = 9.0966... -> display 9.10%.
+
+3. Revenue growth (YoY):
+   growth_percent = ((current_revenue - previous_revenue)
+                     / previous_revenue) * 100
+   Show blank ("—") when previous revenue is missing or <= 0, or when the
+   comparison is suppressed by the rules above.
+   Example FY2018-19: ((21470000 - 9640000) / 9640000) * 100 = 122.72%.
+
+4. Compound Annual Growth Rate (CAGR):
+   CAGR_percent = ((ending_value / starting_value) ^ (1 / years)
+                   - 1) * 100
+   years is the number of year intervals between start and end.
+   FY2016-17 to FY2024-25: years = 8.
+   ((112460000 / 1840000) ^ (1/8) - 1) * 100 = 67.21%.
+   FY2017-18 to FY2024-25: years = 7.
+   ((112460000 / 9640000) ^ (1/7) - 1) * 100 = 42.04%.
+   Only calculate CAGR when both values are > 0. Never calculate profit CAGR
+   from a loss year.
+
+5. Share price:
+   price_per_share = raised_inr / shares
+   Example: 4500000 / 15000 = Rs 300 per share.
+
+6. Late filing days:
+   late_days = filing_date - assumed_due_date
+   For S1129: due date assumed 30/10/2020; filed 12/01/2021 -> 74 days late.
+
+7. Chart bar height:
+   bar_height_percent = (value / max_abs_value) * 100
+   Use the maximum absolute value in that chart so the largest bar is 100%.
+   For profit/loss bars, the zero line sits in the middle; positive bars go up
+   and negative (loss) bars go down. Show exact INR values as text labels.
+
+
+ALL DATA-QUALITY FINDINGS (DQ-01 TO DQ-10)
+------------------------------------------
+Every finding card should show: ID, severity, title, what was seen, why it
+matters, how it was handled, and evidence filing IDs.
+
+DQ-01 Mixed units:
+The accounts use rupees, lakhs, and crores in different records.
+Handle by converting everything to exact INR with the unit multiplier. Do not
+round the converted money values.
+
+DQ-02 Mixed date format:
+S1081 has date "29/10/2019" (DD/MM/YYYY) while others use YYYY-MM-DD.
+Handle by parsing DD/MM/YYYY manually (internal 2019-10-29 for sorting,
+display 29/10/2019).
+
+DQ-03 Duplicate record:
+S1081 appears twice with the same values; after date normalization they are
+identical.
+Handle by collapsing the exact duplicate for calculations and reporting it.
+
+DQ-04 Revised accounts:
+FY2021-22 has original S1166 and revised S1171 (marked "Revised").
+Handle by using S1171 as the canonical value, keeping S1166 in history, and
+showing both values and their difference.
+
+DQ-05 Suspicious FY2023-24 unit:
+S1239 reports revenue Rs 8,91,000 (8.91 lakh) and profit Rs 77,000 (0.77 lakh)
+between FY2022-23 (Rs 6,38,00,000) and FY2024-25 (Rs 11,24,60,000), while its
+margin is 8.64% like nearby years. The unit looks wrong.
+Handle by showing FY2023-24 exactly as filed and marking it "Check unit".
+Mention the corrected estimate (if 8.91/0.77 are read as crore: Rs 8,91,00,000
+revenue / Rs 77,00,000 profit) only as a hypothesis in the data-notes card.
+Never replace the main chart/table values with the estimate. Leave YoY growth
+blank for FY2023-24 and FY2024-25.
+
+DQ-06 LOAN RECOVERY / REPAYMENT DATE CONFLICT (IMPORTANT):
+S1190 says "Loan repaid" for Sample Bank, amount Rs 1,20,00,000 (12,000,000),
+filed 30/06/2019.
+S1102 says "Loan registered" for Sample Bank, amount Rs 1,20,00,000
+(12,000,000), filed 20/01/2020.
+The loan repayment date is before the loan registration date. This is a date
+conflict in the loan recovery record.
+Handle by keeping both events on the timeline with their real dates, showing
+the label "Date conflict" on both, and not resolving, deleting, or reordering
+them to hide the problem. Explain the conflict in the finding card.
+
+DQ-07 Missing accounts year:
+There are no accounts for FY2020-21.
+Handle by showing an empty dashed slot labelled "No accounts" in the revenue
+chart. Never interpolate or treat the year as zero. Leave FY2020-21 and
+FY2021-22 growth blank.
+
+DQ-08 Late filing:
+S1129 for FY2019-20 was filed on 12/01/2021.
+Assuming a 30/10/2020 deadline, it is about 74 days late.
+Show this as a compliance note and state the 30/10 deadline assumption.
+
+DQ-09 Annual returns missing for most years:
+Annual returns exist only for FY2016-17 (S1015, 2 shareholders), FY2017-18
+(S1043, 2 shareholders), and FY2022-23 (S1205, 5 shareholders).
+For other years say "not in this data", not "not filed".
+
+DQ-10 Records are not in date order:
+Records and IDs are not chronological.
+Handle by sorting for display using parsed filing dates. Never change the raw
+array order.
+
+Additional honesty rules:
+- Never claim causes. For example, do not say the share allotment caused the
+  shareholder count to increase.
+- Say "not in this data" for gaps.
+- Every figure and timeline event must show its source filing ID.
+- Colour must not be the only signal: use text labels, symbols, minus signs,
+  and "loss"/"Check unit"/"Date conflict".
+
+
+TIMELINE DATA
+-------------
+Events (display dates as DD/MM/YYYY):
+- 11/07/2016 S1001: Incorporated; capital Rs 1,00,000; directors Meera Joshi
+  and Arvind Rao.
+- 26/11/2017 S1015: Annual return FY2016-17; 2 shareholders.
+- 29/11/2018 S1043: Annual return FY2017-18; 2 shareholders.
+- 15/02/2019 S1077: Share allotment; 15,000 shares; Rs 45,00,000 raised
+  (Rs 300 per share).
+- 30/06/2019 S1190: Loan repaid; Sample Bank; Rs 1,20,00,000 (conflict flag).
+- 20/01/2020 S1102: Loan registered; Sample Bank; Rs 1,20,00,000 (conflict flag).
+- 02/12/2020 S1130: Arvind Rao left as director.
+- 02/12/2020 S1131: Farah Khan joined as director.
+- 28/11/2023 S1205: Annual return FY2022-23; 5 shareholders.
+- All account filings also appear on the timeline with their filed dates.
+
+Timeline rules:
+- Sort newest first for display.
+- Records with a financial_year (accounts, annual returns) use that year.
+- Records with financial_year null (incorporation, share allotment, loans,
+  director changes) derive their financial year from filing date using the
+  April-March Indian year, and are labelled "Filed on <DD/MM/YYYY>".
+- So FY2020-21 has no accounts but still shows the director-change events filed
+  on 02/12/2020.
+- Show filing ID beside each event.
+- Keep both loan events visible and mark both with "Date conflict".
+
+
+PAGE SECTIONS (IN THIS ORDER)
+-----------------------------
+1. Header: company name; disclaimer "This company and every figure are made up."
+   near the top; simple section links.
+2. One-minute summary: headline with the answer (for example: "Revenue grew
+   from Rs 18,40,000 to Rs 11,24,60,000 between FY2016-17 and FY2024-25") and
+   3 to 4 short takeaways. Use exact INR values; do not round them.
+3. Four KPI cards: latest revenue, latest profit, profit margin, revenue CAGR.
+   Show FY label on each. Use 2x2 layout on mobile.
+4. Revenue bar chart: blue bars; empty dashed slot labelled "No accounts" for
+   FY2020-21; striped/amber FY2023-24 bar labelled "Check unit"; values and
+   filing markers beside it.
+5. Profit and loss chart: profit bars above zero; loss bars below zero in red
+   with minus sign and "loss" label.
+6. Year-by-year table: all years with revenue, profit/loss, margin, revenue
+   growth, source IDs, and notes. On mobile show stacked cards instead of a
+   wide table.
+7. Company timeline: newest first, vertical line, dates, titles, details,
+   filing IDs, conflict labels. Add "Show all" button if list is capped.
+8. Data notes: one card per finding DQ-01 to DQ-10 with what we saw, why it
+   matters, how we handled it, and evidence IDs.
+9. Footer: short method note and back-to-top link.
+
+Put a small warning marker beside every affected number/chart bar and link it
+to the matching finding card by anchor link (for example #finding-DQ-05).
+
+
+SIMPLE DESIGN GUIDE
+-------------------
+Clean, professional, readable. No need for animation or heavy decoration.
+Suggested colours:
+- page white #FFFFFF
+- cards #F9FAFB
+- main text #1F2937
+- secondary text #4B5563
+- borders #D1D5DB
+- revenue blue #1D4ED8
+- profit green #047857
+- loss red #B91C1C
+- warning text #92400E on background #FEF3C7
+Use a simple system sans-serif font and tabular numbers for money.
+Charts can be simple CSS bars or hand-built SVG with click/tap details.
+No gradients, heavy shadows, or scroll animations required.
+No hover-only information.
+
+Responsive and accessibility:
+- Check at 1440px desktop and 360px mobile.
+- No horizontal scroll at 360px.
+- Clear heading order (one h1, section h2s, card h3s).
+- Real links/buttons, visible keyboard focus, enough colour contrast.
+- Decorative icons/graphics hidden from screen readers.
+- Use semantic HTML: header, main, section, table, footer.
+- All content readable and usable without a mouse.
+
+
+TECHNICAL TERMS TO USE IN CODE COMMENTS AND README
+--------------------------------------------------
+Use these terms naturally; keep the actual code simple:
+
+- Schema validation (zod-style): a small plain-JS validator that checks the
+  expected shape before using data. Root must have company (non-empty string),
+  optional note (string), and filings (array). Each filing must have id (string),
+  form (string), filed (date string), financial_year (string or null), and
+  valid values for its form. This is zod-style validation without installing
+  zod.
+- Normalization: converting dates to one internal format and money to exact
+  INR.
+- Deduplication: removing exact duplicate records after normalization.
+- Reconciliation: choosing the revised/canonical filing for a year while
+  keeping earlier filings as history.
+- Canonical record: the record used for a year's main figures.
+- Derived metrics: values calculated from raw fields (margin, growth, CAGR).
+- Pure functions: functions that return a result from inputs without changing
+  global state or raw data.
+- Deterministic output: same input always produces the same story page.
+- Data provenance / traceability: every figure shows its source filing ID.
+- Single source of truth: filings.json is the only source of data; UI does not
+  invent or recalculate values separately.
+- Audit trail: findings and evidence list shown on the page.
+- Semantic HTML and WCAG AA accessibility: headings, table, labels, keyboard
+  support, colour contrast, no colour-only warnings.
+- Responsive design: works at 1440px desktop and 360px mobile with no
+  horizontal overflow.
+- Offline-first static page: index.html works directly from disk with no
+  backend, network, or build step.
+
+
+OPTIONAL THINGS THAT MAKE A GOOD IMPRESSION (keep it simple)
+-----------------------------------------------------------
+Do not try to add everything. Pick 3 to 5 of these that are easy and reliable:
+
+1. Show your working: when a user clicks a source filing ID or "Show working",
+   show the raw record values, the unit multiplier, and the formula used.
+2. Small data-quality summary: show counts like "10 findings: 4 warnings,
+   6 info" with simple filter buttons (All / Warnings / Info).
+3. Formula hints in plain words next to margin, growth, and CAGR, for example
+   "Margin = profit / revenue x 100" on hover/focus or in a details section.
+4. Print-friendly CSS so "Print / Save as PDF" looks clean, plus an optional
+   "Download CSV" button built in the browser (no server).
+5. Table/chart switch or expandable data table so every chart value is also
+   readable as numbers for accessibility.
+6. Shareable section links: clicking a finding updates the URL hash
+   (#finding-DQ-06) and jumps to the card; include a simple back-to-top link.
+7. Good page metadata: proper title, meta description, favicon, and Open Graph
+   title/description so shared links look professional.
+8. Clear README.txt with a 5-line "how to open", "how to update data", and
+   "what was checked" section.
+9. Keyboard and screen-reader polish: skip-to-content link, visible focus
+   outlines, headings in order, ARIA labels only where needed.
+10. Keep it fast and offline: no external fonts/scripts/images, no console
+    errors, works by double-clicking index.html.
+
+Keep the honest-data rules above at all times. Never change numbers or hide a
+warning just to make the page look nicer.
+
+INSTRUCTIONS FOR THE CODING AGENT
+---------------------------------
+1. Read this file and inspect filings.json completely before coding.
+2. Reply first with a short simple plan: the plain files you will create,
+   how data will be stored for direct file opening, and the main functions.
+3. After the user approves, implement from scratch in the current folder.
+4. Create plain index.html, styles.css, data.js, and app.js. No npm, no build
+   tools, no frameworks, no backend.
+5. Keep the data pipeline in app.js as small pure functions that do not touch
+   the DOM, then render the page in separate functions.
+6. Build all sections in the order given above.
+7. Verify by opening index.html directly from disk (not only through a local
+   server) and check desktop and mobile widths.
+8. Confirm these checks:
+   - page opens by double-clicking index.html with no console errors
+   - no backend, no fetch calls, no npm required
+   - company name and disclaimer visible
+   - exact INR values show without rounding: Rs 11,24,60,000 revenue,
+     Rs 1,02,30,000 profit; margin 9.10%; CAGR 67.21% and 42.04%
+   - all dates display as DD/MM/YYYY
+   - FY2020-21 shows "No accounts"
+   - FY2023-24 shows "Check unit" and blank growth
+   - loan timeline shows "Date conflict" on both S1190 and S1102
+   - all findings DQ-01 to DQ-10 appear with evidence IDs
+   - no horizontal overflow at 360px and 1440px
+   - error state works if data is missing or bad
+9. Add a short README.txt with how to open index.html and how to update data.
+10. Do not edit filings.json. Do not add a backend, database, Docker, npm,
+    login, upload, edit UI, or runtime AI. Do not copy old code.

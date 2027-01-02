@@ -1,0 +1,119 @@
+:root{--page:#fbf6e9;--card:#f6eed9;--text:#2a211b;--secondary:#5e5044;--border:#cdb98c;--revenue:#243f6b;--profit:#2f6144;--loss:#8e2b27;--leather:#4a1620;--gilt:#d6ae5c}
+body.book{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#3a2a22,#140d0b);font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+.book .site-header{background:var(--leather);color:var(--gilt);border-bottom:3px double var(--gilt)}
+.book .header-inner{padding-block:.5rem;align-items:center;gap:.5rem}
+.book h1{font-size:1.15rem;margin:0}.book .eyebrow{display:none}
+.book .disclaimer,.book .section-links a{color:#f1dfb5;font-size:.8rem}
+.book .site-footer{display:none}
+.book main{flex:1;min-height:0;padding:.75rem 0;position:relative;perspective:2200px}
+.book #app{position:relative;height:100%}
+.leaf{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;padding:2rem clamp(1rem,4vw,3.5rem) 3rem clamp(1.6rem,5vw,4rem);background:linear-gradient(90deg,#0004,#0000 2.5rem),var(--page);border:10px solid var(--leather);border-radius:4px 14px 14px 4px;box-shadow:0 18px 40px #0009,inset -6px 0 0 #e9dcbb;transform-origin:left center}
+.leaf.current{visibility:visible;z-index:1}
+.leaf.turning{visibility:visible;z-index:3;backface-visibility:hidden}
+.leaf.under{visibility:visible;z-index:1}
+.leaf section{margin:0}
+.book h2{text-align:center;font-weight:600}
+.book h2::after{content:"❦";display:block;color:#9a7327;font-size:1rem}
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(120deg,#5c1c28,#35101a);color:#f1dfb5;border:3px double var(--gilt);outline:10px solid var(--leather);outline-offset:-22px}
+.cover h2{font-size:clamp(1.8rem,5vw,3.2rem);color:var(--gilt);max-width:16ch}
+.cover h2::after{color:var(--gilt)}
+.cover svg{width:min(220px,60%);fill:none;stroke:var(--gilt);stroke-width:2}
+.cover path{stroke-dasharray:420;animation:draw 2.4s ease forwards}
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+.open{margin-top:1.5rem;padding:.7rem 1.6rem;font:inherit;font-weight:700;background:var(--gilt);color:#2a1408;border:0;cursor:pointer}
+.controls{display:flex;justify-content:center;align-items:center;gap:1rem;padding:0 .5rem .6rem;color:#f1dfb5}
+.controls button{font:inherit;background:var(--leather);color:#f6e4b8;border:1px solid var(--gilt);padding:.4rem .9rem;cursor:pointer}
+.controls button:disabled{opacity:.4;cursor:default}
+.controls button:focus-visible,.open:focus-visible{outline:3px solid #fff}
+.book .chart-card{overflow-x:auto;background:transparent;padding-bottom:3rem}
+.book .chart,.book .profit-grid{min-width:580px}
+.ink{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.ink.shown{opacity:1;transform:none}
+.chart-column.ink,.profit-column.ink{opacity:1;transform:none}
+.ink .bar{transform-origin:bottom;transform:scaleY(0);transition:transform .8s}
+.ink.shown .bar{transform:scaleY(1)}
+.ink .profit-positive,.ink .profit-negative{transform:translateX(-50%) scaleY(0);transition:transform .8s}
+.ink .profit-positive{transform-origin:bottom}.ink .profit-negative{transform-origin:top}
+.ink.shown .profit-positive,.ink.shown .profit-negative{transform:translateX(-50%) scaleY(1)}
+@media(max-width:760px){.book .section-links,.book .disclaimer{font-size:.72rem}.leaf{border-width:6px}}
+@media(prefers-reduced-motion:reduce){.ink,.ink *{transition:none!important}.cover path{animation:none}}
+@media print{body.book{display:block;height:auto;overflow:visible}.leaf{position:static;visibility:visible;overflow:visible}.controls{display:none}.ink,.ink *{opacity:1!important}}
+
+/* gold folded paper */
+:root{--page:#f7e3a6;--card:rgba(255,248,222,.65);--text:#2b1a08;--secondary:#553d1c;--border:#a98532;--revenue:#1677ff;--profit:#00b865;--loss:#ff3b3b;--amber:#ffb000}
+.leaf:not(.cover){display:flex;flex-direction:column;background:
+ linear-gradient(315deg,#3a1d10 0 24px,#fff1bd 25px,#d9ae48 46px,#0000 47px),
+ linear-gradient(90deg,#0000 49.3%,#8a64142e 50%,#fff8d6aa 50.5%,#0000 51.5%),
+ linear-gradient(180deg,#0000 49.3%,#8a641424 50%,#fff8d699 50.6%,#0000 51.6%),
+ linear-gradient(115deg,#0000 30%,#fff6cc80 33%,#a8791b1f 34%,#0000 40%),
+ radial-gradient(#9a6b1426 1px,#0000 1.5px) 0 0/9px 9px,
+ linear-gradient(135deg,#f9e7ac,#edcd76 45%,#f8e29d 70%,#e2bb58)}
+.leaf>*{flex-shrink:0}
+.book table{background:transparent}
+.folio{margin-top:auto;padding-top:1.5rem;text-align:center;font-weight:700}
+.folio::before,.folio::after{content:" ❧ "}
+
+/* index */
+.toc{list-style:none;padding:0;width:min(560px,100%);margin:0 auto}
+.toc button{display:flex;width:100%;gap:.6rem;align-items:baseline;background:none;border:0;padding:.65rem 0;font:inherit;font-size:1.1rem;color:inherit;cursor:pointer}
+.toc i{flex:1;border-bottom:2px dotted var(--border)}
+.toc button:hover span{text-decoration:underline}
+
+/* revenue chart alignment */
+.book .chart{align-items:stretch}
+.book .chart-column{height:auto;justify-content:flex-start}
+.book .chart-column>span:first-child{min-height:2.8em;margin:0 0 .5rem}
+.book .bar-area{flex-direction:column;justify-content:flex-end;align-items:center;flex:none;height:230px}
+.book .bar-area>*{flex-shrink:0}
+.book .bar-area .bar,.book .bar-no-accounts{order:3}
+.book .bar-area .warning-link{order:1;white-space:nowrap;font-size:.7rem;margin-bottom:.2rem}
+.book .bar-area .chart-label{order:2;margin-bottom:.3rem}
+.book .chart-column>.chart-label{display:block;min-height:3.4em;padding-top:.4rem}
+
+/* profit chart alignment */
+.book .chart-card{padding-top:2rem;padding-bottom:4.5rem}
+.book #revenue .chart-card{padding-bottom:1rem}
+.book .profit-grid{height:340px}
+.book .profit-year{top:calc(100% + .5rem);bottom:auto}
+.book .profit-year .warning-link{display:block;width:max-content;margin:.2rem auto 0}
+.book .profit-empty+.profit-label{bottom:calc(50% + 5px)}
+
+/* bright bars */
+.book .bar{background:linear-gradient(90deg,#1677ff,#4cc3ff);border-color:#0757c9}
+.book .bar-check-unit{background:#ffb000;border-color:#a35a00}
+.book .profit-positive{background:linear-gradient(90deg,#00b865,#4be39a);border-color:#008448}
+.book .profit-negative{background:linear-gradient(90deg,#ff3b3b,#ff7a59);border-color:#c51616}
+.book .positive{color:#00633a}.book .negative{color:#b00d0d}
+
+/* moving background and top bar */
+body.book{background:repeating-linear-gradient(45deg,#d6ae5c14 0 2px,#0000 2px 26px),repeating-linear-gradient(-45deg,#d6ae5c14 0 2px,#0000 2px 26px),radial-gradient(circle at 50% 30%,#6b2436,#1c0b10)}
+.book .site-header{position:relative;z-index:1;padding-bottom:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' fill='none' stroke='%23f3cf72' stroke-width='2'%3E%3Cpath d='M0 9q30-12 60 0t60 0'/%3E%3C/svg%3E") repeat-x 0 100%,linear-gradient(100deg,#4a1620,#7a2438,#4a1620);animation:waves 6s linear infinite}
+@keyframes waves{to{background-position:120px 100%,0 0}}
+.book main,.book .controls{position:relative;z-index:1}
+@media(min-width:900px){.book main{width:min(1060px,calc(100% - 9rem))}}
+.decor{position:fixed;inset:0;overflow:hidden;pointer-events:none;color:#f3cf72;font-size:1.7rem}
+.decor span{position:absolute;top:100%;opacity:.7;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.book .site-header{animation:none}.decor{display:none}}
+@media print{.decor{display:none}}
+
+/* 3D bars: front face, lit top and shaded side, no outlines */
+.book .bar,.book .profit-positive,.book .profit-negative{position:relative;border:0;width:min(44px,70%);--top:#8fdcff;--side:#0b55b8}
+.book .profit-positive,.book .profit-negative{position:absolute}
+.book .profit-positive{--top:#8ff0bf;--side:#007a45}
+.book .profit-negative{--top:#ff9d8a;--side:#b81f1f}
+.book .bar-check-unit{border:0;--top:#ffd766;--side:#b36b00}
+.book .bar::before,.book .profit-positive::before,.book .profit-negative::before{content:"";position:absolute;left:0;bottom:100%;width:100%;height:8px;background:var(--top);transform-origin:bottom;transform:skewX(-45deg)}
+.book .bar::after,.book .profit-positive::after,.book .profit-negative::after{content:"";position:absolute;top:0;left:100%;width:8px;height:100%;background:var(--side);transform-origin:left;transform:skewY(-45deg)}
+
+/* keep the "no accounts" column level with the others */
+.book .chart-column>span:first-child{font-size:.78rem;line-height:1.5}
+
+/* blocks meet the origin line: flat base on every side face */
+.book .bar::after,.book .profit-positive::after,.book .profit-negative::after{top:-8px;height:calc(100% + 8px);transform:none;clip-path:polygon(0 8px,100% 0,100% 100%,0 100%)}
+/* a loss block hangs fully below the line, including its top face */
+.book .profit-negative{top:calc(50% + 8px)}
+.book .profit-negative+.profit-label{margin-top:8px}
+.book .profit-positive+.profit-label{margin-bottom:8px}
+/* no top rule, so it does not cross the tallest figure */
+.book .profit-grid{border-top:0}
